@@ -47,7 +47,9 @@ guava = "com.google.guava:guava:30.0-jre"
 
 You can drink your coffee meanwhile ☕️
 
-### You can now use the libraries like this in `**/build.gradle(.kts)`
+### Use the Version Catalog in Your Build
+
+You can now use the version catalog like this in `**/build.gradle(.kts)`:
 
 ```kotlin
 // features/☕️/build.gradle.kts
