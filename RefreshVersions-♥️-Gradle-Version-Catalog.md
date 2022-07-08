@@ -1,0 +1,236 @@
+With Gradle 7.4, you can put your dependencies and versions in a central place `gradle/libs.versions.toml`. 
+
+The Gradle plugin **refreshVersions** enhance that experience even more:
+- it can generate the version catalog and migrate your build files, if you don't use the version catalog yet
+- it can show available updates for all your dependencies inside `gradle/libs.versions.toml`
+
+{% embed https://github.com/jmfayard/refreshVersions %}
+
+## What is a Gradle Version Catalog?
+
+A Version Catalog is Gradle's new official way of centralizing dependencies and versions. 
+
+Previously you may have put your dependnecies inside `libraries.gradle` or in file `buildSrc/.../Libs.kt` :
+- compared to the former, you get auto-completion in the IDE.
+- compared to the latter it's more efficient because changing anything inside the `buildSrc` invalidates your all build. 
+
+The official documentation is at https://docs.gradle.org/current/userguide/platforms.html
+
+Since it contains much more information that you need, I will do here the short version :)
+
+1) Upgrade Gradle
+
+```bash
+# Versions Catalog are stable in Gradle 7.4 or better
+$ ./gradlew wrapper --gradle-version 7.4
+```
+
+2) Create a file `gradle/libs.versions.toml`
+
+```toml
+[versions]
+
+junit-junit = "4.12"
+
+[libraries]
+
+junit = { group = "junit", name = "junit", version.ref = "junit-junit" }
+
+guava = "com.google.guava:guava:30.0-jre"
+```
+
+3) Sync Gradle
+
+You can drink your coffee meanwhile ☕️
+
+4) You can now use the libraries like this in `**/build.gradle(.kts)`
+
+```kotlin
+// features/☕️/build.gradle.kts
+
+implementation {
+   implementation(libs.guava)
+   testImplementation(libs.junit)
+}
+```
+
+So far so good.
+
+Now the question is: how are you going to update those dependencies? 
+
+That's where [refreshVersions](https://jmfayard.github.io/refreshVersions/) come into play
+
+## RefreshVersions Finds All Available Updates
+
+> Life is too short to google for dependencies and versions
+
+The *raison d'être* of our plugin **refreshVersions** has always been to spare you the trouble of googling 42 GitHub repositories to find out whether there is a new version available. 
+
+We supported that for dependencies hardcoded in `**/build.gradle(.kts)` via a file called `versions.properties`. 
+
+Our insight was that you needed to put the versions in a *computer-friendly file format*, and  **not** *in a programming language* (Kotlin or Groovy) like the `build.gradle(.kts)` files.
+
+We are glad that Gradle now agrees with our aproach and since **version 0.41.0** are supporting directly the new `gradle/libs.versions.toml` format.
+
+## Setup
+
+Setup refreshVersions in `settings.gradle(.kts)`
+
+```kotlin
+// settings.gradle(.kts)
+plugins { 
+    // See https://jmfayard.github.io/refreshVersions 
+    id("de.fayard.refreshVersions") version VERSION
+}
+
+// optional
+refreshVersions {  
+    versionsPropertiesFile = file("gradle/versions.properties")  
+}
+```
+
+The configuration block is optional, but if you are going to put the version catalog inside the `gradle` folder, it makes sense to put the versions.proerties file there as well.
+
+For all the glory details, [read the friendly documentation](https://jmfayard.github.io/refreshVersions/setup/)
+
+### Run `./gradlew refreshVersions`
+
+Your file `gradle/libs.versions.toml`  has been updated with updates suggestions:
+
+```
+[versions]
+
+junit-junit    = "4.12"
+## # available = "4.13"  
+## # available = "4.13.1"
+
+[libraries]
+
+junit = { group = "junit", name = "junit", version.ref = "junit-junit" }
+
+guava = "com.google.guava:guava:30.0-jre"
+##                  # available:31.0-android"  
+##                  # available:31.0-jre"  
+##                  # available:31.0.1-android"  
+##                  # available:31.0.1-jre"
+```
+
+### **YOU** Choose Which Libraries You Want to Update
+
+**refreshVersions** never updates the dependencies itself, it it is always up to you to choose what to upgrade.
+
+One delete key is usually enough :)
+
+<img width="613" alt="image" src="https://user-images.githubusercontent.com/459464/177961207-d620470e-513a-44fb-b69a-dd189857df5a.png">
+
+
+### Clean up the missing available comments
+
+Run `./gradlew refreshVersionsCleanup`
+
+So far so good, but there is more!
+
+## RefreshVersions can Generate your Version Catalog !
+
+If you haven't migrated to the Version Catalog yet, and your project is large enough, writing manually the verion catalog will be error-prone and time-consuming.
+
+Laziness is one of the [3 great virtues of the programmer](https://betterprogramming.pub/here-are-the-three-virtues-of-good-programmers-e561e061ea19) so you shouldn't do manually what can be done by our plugin!
+
+```bash
+# Generate the versions catalog
+$ ./gradlew refreshVersionsCatalog --versions --all
+        modified:   gradle/versions.properties
+        modified:   gradle/libs.versions.toml
+```
+
+Remember to sync Gradle after that.
+
+Have a look at the [generated gradle/libs.versions.toml](https://gist.github.com/jmfayard/bee0fe95b29f28cec45375a3a28a661e)
+
+But there is another stap after that: actually using the version catalog in your build files.
+
+## RefreshVersions can Migrate Your Build Files !
+
+Here again the virtue of lazyness comes in handy:
+
+```
+# Migrate your build.gradle(.kts)
+$ ./gradlew refreshVersionsMigrate --toml
+        modified:   build.gradle.kts
+        modified:   app/build.gradle.kts        
+        modified:   core/build.gradle.kts
+```
+
+## RefreshVersions can find available updates
+Once you are here, you can search for updates in `gradle/libs.versions.toml` like we explained before
+
+```bash
+$ ./gradlew refreshVersions
+        modified:   gradle/versions.properties
+        modified:   gradle/libs.versions.toml
+```
+
+## Question: Are You Giving Up on the `versions.properties` File ?
+
+No we are not. 
+
+We are *adding* *support* for Gradle Version Catalog, we are not deprecating anything.
+
+Part of the reason is historical, we were there before Version Catalog was a thing, and we still want to support people on Gradle < 7.4
+
+But the more important reason is that we think our embedded Dependency Notations are really cool.
+
+## RefreshVersions has its own Dependency Notations
+A dependency notation is an object like the one below embedded in the plugin:
+
+```kotlin
+object KotlinX : DependencyGroup("org.jetbrains.kotlinx") {  
+ 
+    val coroutines = Coroutines    
+    object Coroutines {  
+        val core = module("kotlinx-coroutines-core")  
+        val android = module("kotlinx-coroutines-android")  
+        val rx3 = module("kotlinx-coroutines-rx3")  
+        val test = module("kotlinx-coroutines-test")  
+    }  
+}
+```
+
+(That doesn't add any dependency to your build. It just makes the magic string to add the dependency easily discoverable from the IDE).
+
+We have dependency notations like this for many very popular libraries:
+
+[AndroidX, Arrow, Firebase, Http4k, Kodein, Koin, Kotlin, KotlinX, Ktor, ReactiveX, Splitties, Spring, Square, Testing Libraries](https://github.com/jmfayard/refreshVersions/tree/main/plugins/dependencies/src/main/kotlin/dependencies)
+
+So what's the difference?
+
+The experience of working with Version Cataloy is something like this:
+- Google library1
+- Copy/paste in the toml file
+- Choose a key
+- Google library1 version
+- Copy paste
+- Repeat previous steps for all libraries to add
+- Sync
+- Add libraries in the build file
+- Sync
+
+The experience with refreshVersions dependency notations OTOH is like:
+- Add libraries in the build file
+- Sync
+
+https://www.youtube.com/watch?v=VhYERonB8co
+
+So dependencies notations are better for popular libraries. And for all other libraries you are covered by the version catalog. 
+
+Best of both worlds :)
+
+## Links
+
+- [Gradle: Sharing dependencies with a version catalog](https://docs.gradle.org/current/userguide/platforms.html)
+- [Github: refreshVersions](https://github.com/jmfayard/refreshVersions)
+- [refreshVersions website](https://jmfayard.github.io/refreshVersions/)
+
+That's all I've got friends!
+
+Thanks a lot, and don't hesitate sharing your feedback here!
