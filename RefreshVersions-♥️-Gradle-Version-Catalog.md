@@ -78,7 +78,7 @@ Our insight was that you need to put the versions in a *computer-friendly file f
 
 We are glad that Gradle now agrees with our aproach and since **version 0.41.0** are supporting directly the new `gradle/libs.versions.toml` format.
 
-## Setup
+### Setup
 
 Setup refreshVersions in `settings.gradle(.kts)`
 
