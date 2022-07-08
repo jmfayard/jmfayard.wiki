@@ -10,6 +10,8 @@ The Gradle plugin **refreshVersions** enhances that experience even more:
 
 ## What is a Gradle Version Catalog?
 
+### Centralize your dependencies
+
 A Version Catalog is Gradle's new official way of centralizing dependencies and versions. 
 
 Previously you may have put your dependnecies inside `libraries.gradle` or in file `buildSrc/.../Libs.kt` :
