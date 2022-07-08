@@ -20,8 +20,6 @@ The official documentation is at https://docs.gradle.org/current/userguide/platf
 
 Since it contains much more information that you need, I will do here the short version :)
 
-## If you already use a Version Catalog
-
 ### Upgrade Gradle
 
 ```bash
@@ -70,9 +68,9 @@ That's where [refreshVersions](https://jmfayard.github.io/refreshVersions/) come
 
 The *raison d'être* of our plugin **refreshVersions** has always been to spare you the trouble of googling 42 GitHub repositories to find out whether there is a new version available. 
 
-We supported that for dependencies hardcoded in `**/build.gradle(.kts)` via a file called `versions.properties`. 
+We supported that for dependencies inside `**/build.gradle(.kts)` via a file called `versions.properties`. 
 
-Our insight was that you needed to put the versions in a *computer-friendly file format*, and  **not** *in a programming language* (Kotlin or Groovy) like the `build.gradle(.kts)` files.
+Our insight was that you need to put the versions in a *computer-friendly file format*, and  **not** *in a programming language* (Kotlin or Groovy) like the `build.gradle(.kts)` files.
 
 We are glad that Gradle now agrees with our aproach and since **version 0.41.0** are supporting directly the new `gradle/libs.versions.toml` format.
 
@@ -99,7 +97,7 @@ For all the glory details, [read the friendly documentation](https://jmfayard.gi
 
 ### Run `./gradlew refreshVersions`
 
-Your file `gradle/libs.versions.toml`  has been updated with updates suggestions:
+Your file `gradle/libs.versions.toml`  contains then suggestions of available updates:
 
 ```
 [versions]
@@ -126,6 +124,8 @@ guava = "com.google.guava:guava:30.0-jre"
 One delete key is usually enough :)
 
 <img width="613" alt="image" src="https://user-images.githubusercontent.com/459464/177961207-d620470e-513a-44fb-b69a-dd189857df5a.png">
+
+*Select text like this and press the "Delete" key*
 
 
 ### Clean up the missing available comments
@@ -180,7 +180,7 @@ No we are not.
 
 We are *adding* *support* for Gradle Version Catalog, we are not deprecating anything.
 
-Part of the reason is historical, we were there before Version Catalog was a thing, and we still want to support people on Gradle < 7.4
+Part of the reason is historical, we were there before Version Catalog was a thing, and we still want to support people on Gradle < 7.4.
 
 But the more important reason is that we think our embedded Dependency Notations are really cool.
 
@@ -209,23 +209,27 @@ We have dependency notations like this for many very popular libraries:
 So what's the difference?
 
 The experience of working with Version Cataloy is something like this:
-- Google library1
-- Copy/paste in the toml file
-- Choose a key
-- Google library1 version
-- Copy paste
-- Repeat previous steps for all libraries to add
-- Sync
-- Add libraries in the build file
-- Sync
+1) Google library
+2) Copy/paste in the toml file
+3) Choose a key
+4) Google librar's latest version
+5) Copy paste
+6) Sync
+7) Repeat steps 1 to 6 for all your 42 libraries
+8)  Add libraries in the build file
+9) Sync
 
-The experience with refreshVersions dependency notations OTOH is like:
-- Add libraries in the build file
-- Sync
+On the other hand, the experience with refreshVersions dependency notations is like this:
+
+1) Add libraries in the build file
+2) Sync
+3) No step 3
 
 {% embed https://www.youtube.com/watch?v=VhYERonB8co %}
 
-So dependencies notations are better for popular libraries. And for all other libraries you are covered by the version catalog. 
+So dependencies notations are better for popular libraries. 
+
+And for all other libraries you are covered by the version catalog. 
 
 Best of both worlds :)
 
