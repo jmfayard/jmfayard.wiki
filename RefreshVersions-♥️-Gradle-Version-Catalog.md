@@ -1,6 +1,8 @@
+TK: I have no bannner picture
+
 With Gradle 7.4, you can put your dependencies and versions in a central place `gradle/libs.versions.toml`. 
 
-The Gradle plugin **refreshVersions** enhance that experience even more:
+The Gradle plugin **refreshVersions** enhances that experience even more:
 - it can generate the version catalog and migrate your build files, if you don't use the version catalog yet
 - it can show available updates for all your dependencies inside `gradle/libs.versions.toml`
 
@@ -18,14 +20,16 @@ The official documentation is at https://docs.gradle.org/current/userguide/platf
 
 Since it contains much more information that you need, I will do here the short version :)
 
-1) Upgrade Gradle
+## If you already use a Version Catalog
+
+### Upgrade Gradle
 
 ```bash
 # Versions Catalog are stable in Gradle 7.4 or better
 $ ./gradlew wrapper --gradle-version 7.4
 ```
 
-2) Create a file `gradle/libs.versions.toml`
+### Create a file `gradle/libs.versions.toml`
 
 ```toml
 [versions]
@@ -39,11 +43,11 @@ junit = { group = "junit", name = "junit", version.ref = "junit-junit" }
 guava = "com.google.guava:guava:30.0-jre"
 ```
 
-3) Sync Gradle
+### Sync Gradle
 
 You can drink your coffee meanwhile ☕️
 
-4) You can now use the libraries like this in `**/build.gradle(.kts)`
+### You can now use the libraries like this in `**/build.gradle(.kts)`
 
 ```kotlin
 // features/☕️/build.gradle.kts
@@ -219,7 +223,7 @@ The experience with refreshVersions dependency notations OTOH is like:
 - Add libraries in the build file
 - Sync
 
-https://www.youtube.com/watch?v=VhYERonB8co
+{% embed https://www.youtube.com/watch?v=VhYERonB8co %}
 
 So dependencies notations are better for popular libraries. And for all other libraries you are covered by the version catalog. 
 
