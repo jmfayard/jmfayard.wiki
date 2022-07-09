@@ -1,6 +1,6 @@
 TK: I have no bannner picture
 
-With Gradle 7.4, you can put your dependencies and versions in a central place `gradle/libs.versions.toml`. 
+With Gradle 7.4+, you can put your dependencies and versions in a central place: `gradle/libs.versions.toml`. 
 
 The Gradle plugin **refreshVersions** enhances that experience even more:
 - it can generate the version catalog and migrate your build files, if you don't use the version catalog yet
@@ -10,11 +10,9 @@ The Gradle plugin **refreshVersions** enhances that experience even more:
 
 ## What is a Gradle Version Catalog?
 
-### Centralize your dependencies
-
 A Version Catalog is Gradle's new official way of centralizing dependencies and versions. 
 
-Previously you may have put your dependnecies inside `libraries.gradle` or in file `buildSrc/.../Libs.kt` :
+Previously you may have put your dependnecies inside a `libraries.gradle` or a `buildSrc/.../Libs.kt` file:
 - compared to the former, you get auto-completion in the IDE.
 - compared to the latter it's more efficient because changing anything inside the `buildSrc` invalidates your all build. 
 
@@ -47,9 +45,7 @@ guava = "com.google.guava:guava:30.0-jre"
 
 You can drink your coffee meanwhile ☕️
 
-### Use the Version Catalog in Your Build
-
-You can now use the version catalog like this in `**/build.gradle(.kts)`:
+### You can now use the libraries like this in `**/build.gradle(.kts)`
 
 ```kotlin
 // features/☕️/build.gradle.kts
@@ -62,25 +58,25 @@ implementation {
 
 So far so good.
 
-Now the question is: how are you going to update those dependencies? 
+Next question: how are you going to update those dependencies? 
 
-That's where [refreshVersions](https://jmfayard.github.io/refreshVersions/) come into play
+That's where [refreshVersions](https://jmfayard.github.io/refreshVersions/) comes into play.
 
 ## RefreshVersions Finds All Available Updates
 
 > Life is too short to google for dependencies and versions
 
-The *raison d'être* of our plugin **refreshVersions** has always been to spare you the trouble of googling 42 GitHub repositories to find out whether there is a new version available. 
+Do you like to google 42 GitHub repositories to find which one have a new version? 
 
-We supported that for dependencies inside `**/build.gradle(.kts)` via a file called `versions.properties`. 
+Neither do we. So we created the Gradle plugin **refreshVersions** to spare you that trouble. We extracted versions from the `**/build.gradle(.kts)` files to a file `versions.properties` where we can safely add comments about available updates.  The idea was that to enable better tooling, you need to put those versions in a *computer-friendly file format*, and  **not** *in a programming language* (Kotlin or Groovy) like the `build.gradle(.kts)` files.
 
-Our insight was that you need to put the versions in a *computer-friendly file format*, and  **not** *in a programming language* (Kotlin or Groovy) like the `build.gradle(.kts)` files.
+We are glad that Gradle now agrees with our aproach with its own `gradle/libs.versions.toml` format.
 
-We are glad that Gradle now agrees with our aproach and since **version 0.41.0** are supporting directly the new `gradle/libs.versions.toml` format.
+And we are now glad to announce that we bring avilable update to your TOML file!
 
-### Setup
+## Setup refreshVersions
 
-Setup refreshVersions in `settings.gradle(.kts)`
+Setup refreshVersions in `settings.gradle(.kts)`: 
 
 ```kotlin
 // settings.gradle(.kts)
@@ -95,13 +91,15 @@ refreshVersions {
 }
 ```
 
-The configuration block is optional, but if you are going to put the version catalog inside the `gradle` folder, it makes sense to put the versions.proerties file there as well.
+The configuration block is optional, but if you are going to have the version catalog inside the `gradle` folder, it makes sense to put the `versions.proerties` file there.
 
 For all the glory details, [read the friendly documentation](https://jmfayard.github.io/refreshVersions/setup/)
 
 ### Run `./gradlew refreshVersions`
 
-Your file `gradle/libs.versions.toml`  contains then suggestions of available updates:
+Run `./gradlew refreshVersions` and refreshVersions will parse the maven repositories configured in your build, for all dependencies configured in your build.
+
+Your file `gradle/libs.versions.toml`  will then contain suggestions of available updates:
 
 ```
 [versions]
@@ -116,33 +114,33 @@ junit = { group = "junit", name = "junit", version.ref = "junit-junit" }
 
 guava = "com.google.guava:guava:30.0-jre"
 ##                  # available:31.0-android"  
-##                  # available:31.0-jre"  
-##                  # available:31.0.1-android"  
-##                  # available:31.0.1-jre"
+##                  # available:31.0-jre"
 ```
 
-### **YOU** Choose Which Libraries You Want to Update
+### Choose Which Libraries You Want to Update
 
-**refreshVersions** never updates the dependencies itself, it it is always up to you to choose what to upgrade.
+**refreshVersions** never updates the dependencies itself. It it is always up to **you** to choose what to upgrade.
 
-One delete key is usually enough :)
+Select the text wisely and press the delete␡ key .
 
 <img width="613" alt="image" src="https://user-images.githubusercontent.com/459464/177961207-d620470e-513a-44fb-b69a-dd189857df5a.png">
 
-*Select text like this and press the "Delete" key*
-
+> Press delete and sync Gradle
 
 ### Clean up the missing available comments
+At the end, there will probably be dependencies you don't want to update.
 
-Run `./gradlew refreshVersionsCleanup`
+Run `./gradlew refreshVersionsCleanup` to remove those comments.
 
-So far so good, but there is more!
+So far so good, but there is more if you haven't migrated to Version Catalog yet!
 
-## RefreshVersions can Generate your Version Catalog !
+## RefreshVersions can Generate Your Version Catalog!
 
 If you haven't migrated to the Version Catalog yet, and your project is large enough, writing manually the verion catalog will be error-prone and time-consuming.
 
-Laziness is one of the [3 great virtues of the programmer](https://betterprogramming.pub/here-are-the-three-virtues-of-good-programmers-e561e061ea19) so you shouldn't do manually what can be done by our plugin!
+**Laziness** is one of the [3 great virtues of the programmer](https://betterprogramming.pub/here-are-the-three-virtues-of-good-programmers-e561e061ea19) so you shouldn't do manually what can be done by our plugin!
+
+Instead run `./gradlew refreshVersionsCatalog --versions --all` and enjoy life!
 
 ```bash
 # Generate the versions catalog
@@ -155,11 +153,15 @@ Remember to sync Gradle after that.
 
 Have a look at the [generated gradle/libs.versions.toml](https://gist.github.com/jmfayard/bee0fe95b29f28cec45375a3a28a661e)
 
-But there is another stap after that: actually using the version catalog in your build files.
+But there is one step left.
+
+You need to actually use the version catalog in your build files.
 
 ## RefreshVersions can Migrate Your Build Files !
 
 Here again the virtue of lazyness comes in handy:
+
+Run `./gradlew refreshVersionsMigrate --toml`  to migrate your build.
 
 ```
 # Migrate your build.gradle(.kts)
@@ -171,6 +173,8 @@ $ ./gradlew refreshVersionsMigrate --toml
 
 ## RefreshVersions can find available updates
 Once you are here, you can search for updates in `gradle/libs.versions.toml` like we explained before
+
+Run `./gradlew refreshVersions` to find available updates.
 
 ```bash
 $ ./gradlew refreshVersions
@@ -189,7 +193,7 @@ Part of the reason is historical, we were there before Version Catalog was a thi
 But the more important reason is that we think our embedded Dependency Notations are really cool.
 
 ## RefreshVersions has its own Dependency Notations
-A dependency notation is an object like the one below embedded in the plugin:
+A **dependency notation** is an object like the one below embedded in the plugin:
 
 ```kotlin
 object KotlinX : DependencyGroup("org.jetbrains.kotlinx") {  
@@ -225,13 +229,12 @@ The experience of working with Version Cataloy is something like this:
 
 On the other hand, the experience with refreshVersions dependency notations is like this:
 
-1) Add libraries in the build file
-2) Sync
-3) No step 3
+8) Add libraries in the build file
+9) Sync
 
 {% embed https://www.youtube.com/watch?v=VhYERonB8co %}
 
-So dependencies notations are better for popular libraries. 
+So we think that dependencies notations are more convenient for popular libraries. 
 
 And for all other libraries you are covered by the version catalog. 
 
