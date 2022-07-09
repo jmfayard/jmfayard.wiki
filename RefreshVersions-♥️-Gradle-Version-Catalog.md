@@ -1,4 +1,4 @@
-TK: I have no bannner picture
+![refreshVersions Version Catalog](https://user-images.githubusercontent.com/459464/178114965-3115bbc3-9522-43f1-a597-bc20742304ee.png)
 
 With Gradle 7.4+, you can put your dependencies and versions in a central place: `gradle/libs.versions.toml`. 
 
